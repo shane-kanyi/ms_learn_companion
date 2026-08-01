@@ -27,6 +27,7 @@ A running, beginner-friendly log of what was built and learned, phase by phase. 
 
 - Nearly ran `flutter create` from inside the target directory instead of its parent, which would have nested `ms_learn_companion/ms_learn_companion/` — checked the resulting directory listing immediately after to confirm it landed in the right place.
 - `gh auth login` needs a real interactive terminal (it opens a browser-based device-code flow) — it can't be driven by an automated shell, so it has to be run by hand.
+- `flutter build apk` failed twice with `does not provide the required capabilities: [JAVA_COMPILER]` even after installing `openjdk-21-jdk` — turned out to be a corrupted Gradle journal cache (`~/.gradle/caches/journal-1`) poisoning toolchain-capability detection, not a real JDK problem. `flutter doctor` never surfaced either issue since it only checks that `java` exists, not `javac`. See [docs/setup/ubuntu-development-setup.md](setup/ubuntu-development-setup.md#jdk-gotcha-jre-is-not-enough).
 
 **Useful commands**
 

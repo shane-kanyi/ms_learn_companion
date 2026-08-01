@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- Documented the `openjdk-21-jdk` vs. `-jre` gotcha and a Gradle journal-cache corruption issue that both surface as a misleading "does not provide the required capabilities: [JAVA_COMPILER]" error on first Android build, since `flutter doctor` doesn't catch either.
+
 <!--
 Template for future entries:
 

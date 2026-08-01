@@ -55,6 +55,27 @@ avdmanager create avd -n Pixel_API_36 -k "system-images;android-36;google_apis_p
 
 Run it with `flutter emulators --launch <emulator-id>` or via Android Studio's Device Manager / VS Code's Flutter device picker.
 
+### JDK gotcha: JRE is not enough
+
+`flutter doctor` only checks that a `java` binary exists on `PATH` — it does **not** verify a full JDK (with `javac`) is installed. If your system only has `openjdk-21-jre` (no `-jdk` package), `flutter doctor` reports Android toolchain as green, but `flutter build apk` / `flutter run` on Android fails deep in a Gradle stack trace:
+
+```text
+Failed to calculate the value of task ':app:compileDebugJavaWithJavac' property 'javaCompiler'.
+   > Toolchain installation '/usr/lib/jvm/java-21-openjdk-amd64' does not provide the required capabilities: [JAVA_COMPILER]
+```
+
+Fix: `sudo apt install openjdk-21-jdk` (not just `-jre`).
+
+If that error persists after installing the JDK, the real cause may be a **corrupted Gradle journal cache** (Gradle caches toolchain-capability detection, and a corrupted cache entry produces the exact same "does not provide JAVA_COMPILER" message even with a valid JDK). Clear it and retry:
+
+```bash
+cd android && ./gradlew --stop && cd ..
+rm -rf ~/.gradle/caches/journal-1
+flutter build apk --debug
+```
+
+This does **not** delete downloaded dependencies (`~/.gradle/caches/modules-2/`), so the retry doesn't need to re-download anything — only Gradle's own bookkeeping journal is rebuilt.
+
 ## Chrome (web target)
 
 Chrome must be installed for `flutter run -d chrome`. On Ubuntu, install `google-chrome-stable` from Google's apt repo, or use Chromium as a fallback (`sudo apt install chromium-browser`) and set `CHROME_EXECUTABLE` if the binary name differs.
