@@ -52,3 +52,6 @@ app.*.map.json
 # Supabase local dev artifacts
 supabase/.branches/
 supabase/.temp/
+
+# Claude Code local session state
+.claude/
